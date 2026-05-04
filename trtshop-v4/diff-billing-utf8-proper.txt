@@ -1,0 +1,127 @@
+﻿diff --git a/src/pages/Billing.jsx "b/C:\\Users\\user\\Downloads\\trtshop-v3.3-fixed\\trtshop-v4-loose-temp\\trtshop_final\\src\\pages\\Billing.jsx"
+index 5d6cf6c..7edb2cb 100644
+--- a/src/pages/Billing.jsx
++++ "b/C:\\Users\\user\\Downloads\\trtshop-v3.3-fixed\\trtshop-v4-loose-temp\\trtshop_final\\src\\pages\\Billing.jsx"
+@@ -104,6 +104,12 @@ async function reserveBillNumber() {
+   return data
+ }
+ 
++// ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++// Loose item barcode: L<price>  e.g. L120, l12.50
++// Matched BEFORE any DB lookup ΓÇö zero latency on scanner.
++// ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++const LOOSE_RE = /^[Ll](\d+(?:\.\d{1,2})?)$/
++
+ // ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ // ScanSearchBar ΓÇö live suggestions, all matches always shown
+ // ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+@@ -117,6 +123,24 @@ function ScanSearchBar({ onAddProduct, scanKey }) {
+   const [loading, setLoading]         = useState(false)
+   const [open, setOpen]               = useState(false)
+   const [activeIdx, setActiveIdx]     = useState(-1)
++  const [looseProduct, setLooseProduct] = useState(null)
++
++  // Load the loose item product once on mount
++  useEffect(() => {
++    async function loadLoose() {
++      const { data: settings } = await supabase
++        .from('promo_settings').select('loose_product_id').eq('id', 1).single()
++      if (!settings?.loose_product_id) return
++      const { data: prod } = await supabase
++        .from('products')
++        .select(`id, name, brand, base_unit, base_price, barcode, discount_ineligible, is_stockable,
++                 unit_conversions(sale_unit, base_unit_qty),
++                 product_price_tiers(id, min_base_qty, price_per_base_unit, label)`)
++        .eq('id', settings.loose_product_id).eq('is_active', true).single()
++      if (prod) setLooseProduct(prod)
++    }
++    loadLoose()
++  }, [])
+ 
+   // Focus whenever scanKey changes (tab switch / mount)
+   useEffect(() => { setTimeout(() => inputRef.current?.focus(), 80) }, [scanKey])
+@@ -129,16 +153,38 @@ function ScanSearchBar({ onAddProduct, scanKey }) {
+     return () => document.removeEventListener('mousedown', handler)
+   }, [])
+ 
++  // Try to interpret text as a loose barcode. Returns true and fires onAddProduct if matched.
++  function tryLooseScan(text) {
++    if (!looseProduct) return false
++    const m = text.trim().match(LOOSE_RE)
++    if (!m) return false
++    const price = parseFloat(m[1])
++    if (!price || price <= 0) return false
++    // Pass a cloned product with the scanned price as base_price.
++    // Tiers are cleared so resolvePrice always uses base_price directly.
++    // _loosePrice flag prevents deduplication with other loose scans at different prices.
++    onAddProduct(
++      { ...looseProduct, base_price: price, product_price_tiers: [], _loosePrice: price },
++      looseProduct.base_unit,
++      1
++    )
++    return true
++  }
++
+   const doSearch = useCallback(async (text) => {
+     const q = text.trim()
+     if (!q) { setSuggestions([]); setOpen(false); return }
++
++    // Loose barcode shortcut ΓÇö no DB round-trip, instant response on scanner
++    if (tryLooseScan(q)) { setValue(''); setSuggestions([]); setOpen(false); return }
++
+     setLoading(true)
+     // Always return ALL matches for both barcode and name/brand
+     // Sanitize query to prevent PostgREST filter injection
+     const safe = q.replace(/[,()]/g, '')
+     const { data } = await supabase
+       .from('products')
+-      .select(`id, name, brand, base_unit, base_price, barcode, discount_ineligible,
++      .select(`id, name, brand, base_unit, base_price, barcode, discount_ineligible, is_stockable,
+                unit_conversions(sale_unit, base_unit_qty),
+                product_price_tiers(id, min_base_qty, price_per_base_unit, label)`)
+       .eq('is_active', true)
+@@ -149,7 +195,8 @@ function ScanSearchBar({ onAddProduct, scanKey }) {
+     setSuggestions(results)
+     setOpen(results.length > 0)
+     setActiveIdx(-1)
+-  }, [])
++  // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [looseProduct])
+ 
+   const handleChange = (e) => {
+     const text = e.target.value
+@@ -172,6 +219,8 @@ function ScanSearchBar({ onAddProduct, scanKey }) {
+     if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i + 1, suggestions.length - 1)) }
+     else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIdx(i => Math.max(i - 1, 0)) }
+     else if (e.key === 'Enter') {
++      // Try loose scan first (handles scanner input that fires Enter immediately)
++      if (tryLooseScan(value)) { setValue(''); setSuggestions([]); setOpen(false); return }
+       if (activeIdx >= 0 && suggestions[activeIdx]) pickProduct(suggestions[activeIdx])
+       else if (suggestions.length === 1) pickProduct(suggestions[0])
+       else if (value.trim()) doSearch(value.trim())
+@@ -1247,7 +1296,9 @@ export default function Billing() {
+               scanKey={scanKeyVal}
+               onAddProduct={(product, unit, qty) => {
+                 if (!activeTab) return
+-                const existing = activeTab.items.findIndex(i => i.product_id === product.id && i.sale_unit === unit)
++                // Loose items (different prices) always get their own line
++                const isLoose = !!product._loosePrice
++                const existing = isLoose ? -1 : activeTab.items.findIndex(i => i.product_id === product.id && i.sale_unit === unit)
+                 let newItems
+                 if (existing >= 0) {
+                   const newQty = activeTab.items[existing].qty + qty
+@@ -1260,11 +1311,12 @@ export default function Billing() {
+                   const r = resolvePrice(product, unit, qty)
+                   newItems = [...activeTab.items, {
+                     _uid: `${Date.now()}-${Math.random()}`, product_id: product.id,
+-                    product_name: product.name, brand: product.brand,
++                    product_name: isLoose ? `Loose Item Γé╣${product._loosePrice}` : product.name,
++                    brand: product.brand,
+                     sale_unit: unit, base_unit: product.base_unit, qty, bpq: r.bpq,
+                     unit_price: r.unitPrice, price_per_base: r.pricePerBase, tier: r.tier,
+                     base_units: qty * r.bpq, line_total: parseFloat((r.unitPrice * qty).toFixed(2)),
+-                    _product: product,
++                    _product: product, _loosePrice: product._loosePrice,
+                   }]
+                 }
+                 updateTab(activeTab.id, { items: newItems })

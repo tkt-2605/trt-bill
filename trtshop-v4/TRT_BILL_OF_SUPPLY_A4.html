@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TRT General Store – Bill of Supply</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+@media print{
+  @page{size:A4;margin:14mm 14mm 12mm 14mm;}
+  body{background:#fff;padding:0;}
+  .no-print{display:none!important;}
+}
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  color:#1a1a1a;
+  background:#e9ecef;
+  padding:28px;
+}
+.page{
+  background:#fff;
+  max-width:760px;
+  margin:0 auto;
+  padding:32px 36px 28px;
+  box-shadow:0 4px 28px rgba(0,0,0,.13);
+}
+
+/* ══ HEADER ══ */
+.hdr{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;gap:12px;
+  border-bottom:3px solid #1e3a8a;
+  padding-bottom:16px;margin-bottom:20px;
+}
+.hdr-left{display:flex;align-items:center;gap:13px;flex:1;}
+.logo-box{
+  width:68px;height:68px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:#fff;border:1.5px solid #d0d9ea;
+  border-radius:8px;padding:4px;overflow:hidden;
+}
+.logo-box img{width:100%;height:100%;object-fit:contain;}
+.co-name{font-size:19px;font-weight:900;color:#1e3a8a;
+  letter-spacing:.3px;margin-bottom:4px;}
+.co-det{font-size:10px;color:#444;line-height:1.6;font-weight:600;}
+.hdr-right{flex-shrink:0;text-align:right;}
+.doc-title{font-size:26px;font-weight:900;color:#1e3a8a;
+  text-transform:uppercase;letter-spacing:2px;line-height:1;margin-right:15px;}
+.doc-sub{margin-top:5px;display:inline-block;font-size:9.5px;
+  font-weight:700;color:#5a7a5a;background:#f0faf0;
+  border:1px solid #b6d9b6;padding:2px 9px;border-radius:20px;
+  letter-spacing:.4px;}
+
+/* ══ TO / META ══ */
+.meta-row{display:flex;justify-content:space-between;
+  gap:20px;margin-bottom:22px;align-items:flex-start;}
+.bill-to-lbl{font-size:9.5px;font-weight:800;color:#888;
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;}
+.bill-to-name{font-size:16px;font-weight:900;color:#000;margin-bottom:3px;}
+.bill-to-line{font-size:11px;color:#555;font-weight:600;line-height:1.75;}
+.meta-box{
+  flex-shrink:0;min-width:195px;
+  background:#f7fafd;border:2px solid #1e3a8a;
+  border-radius:9px;padding:12px 15px;
+}
+.meta-box .mr{margin-bottom:9px;}
+.meta-box .mr:last-child{margin-bottom:0;}
+.ml{font-size:9px;color:#888;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;}
+.mv{font-size:14px;font-weight:900;color:#1e3a8a;
+  font-family:'Courier New',monospace;letter-spacing:.5px;}
+
+/* ══ TABLE ══ */
+.sec-lbl{font-size:10px;font-weight:900;color:#1e3a8a;
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px;}
+table{width:100%;border-collapse:collapse;
+  font-size:11.5px;margin-bottom:18px;}
+thead tr{background:#1e3a8a;color:#fff;}
+thead th{padding:10px 9px;text-align:left;
+  font-size:10px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.4px;}
+tbody tr{border-bottom:1px solid #eaeff6;}
+tbody tr:nth-child(even){background:#f8fafd;}
+tbody tr:last-child{border-bottom:none;}
+td{padding:10px 9px;vertical-align:middle;}
+td.c{text-align:center;}
+td.r{text-align:right;}
+.iname{font-size:12.5px;font-weight:800;color:#0f172a;}
+.ibrand{font-size:10px;color:#64748b;font-weight:600;margin-top:2px;}
+
+/* ══ TOTALS ══ */
+.tot-wrap{display:flex;justify-content:flex-end;margin-bottom:22px;}
+.tot-box{width:285px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;}
+.tr{display:flex;justify-content:space-between;
+  padding:8px 13px;font-size:12px;font-weight:700;
+  border-bottom:1px solid #e8edf5;color:#555;}
+.tr span:last-child{font-family:'Courier New',monospace;}
+.tr-grand{display:flex;justify-content:space-between;
+  padding:12px 13px;font-size:15px;font-weight:900;
+    background:#f1f5f9;color:#000;}
+.tr-grand span:last-child{font-family:'Courier New',monospace;}
+
+/* ══ FOOTER ══ */
+.footer-row{display:flex;justify-content:space-between;
+  align-items:flex-end;border-top:2.5px solid #1e3a8a;
+  padding-top:18px;margin-top:6px;gap:18px;}
+.pay-box{background:#f8fafc;border:1px solid #dde6f0;
+  border-radius:9px;padding:12px 14px;font-size:10.5px;flex:1;}
+.pay-title{font-weight:900;font-size:10px;color:#1e3a8a;
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid #dde6f0;padding-bottom:5px;margin-bottom:7px;}
+.pay-line{color:#334155;font-weight:600;line-height:1.8;}
+.sig-col{flex-shrink:0;width:210px;text-align:right;}
+.sig-for{font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:5px;}
+.sig-img{height:55px;display:flex;align-items:flex-end;
+  justify-content:flex-end;margin-bottom:5px;}
+.sig-img img{max-width:130px;max-height:55px;object-fit:contain;}
+.sig-line{border-top:2px solid #1e3a8a;padding-top:7px;
+  font-size:9.5px;font-weight:900;letter-spacing:1.1px;
+  color:#1e3a8a;text-transform:uppercase;}
+
+/* ══ BOTTOM ══ */
+.bottom-bar{display:flex;justify-content:space-between;
+  align-items:center;margin-top:18px;padding-top:13px;
+  border-top:1px dashed #c4cdd8;}
+.thank{font-size:10.5px;color:#666;font-weight:600;font-style:italic;}
+.legal{font-size:8.5px;color:#999;font-weight:600;max-width:400px;text-align:right;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="logo-box">
+        <img src="data:image/png;base64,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" alt="TRT">
+      </div>
+      <div>
+        <div class="co-name">TRT GENERAL STORE</div>
+        <div class="co-det">
+          (TRT HOTSPOT) 21/B1, VENKATESAPURAM,<br>
+          PERAMBALUR – 621212<br>
+          <span style="white-space: nowrap;">Ph: 9047191778 | Email: trtgeneralstoreperambalur@gmail.com</span><br>
+          <strong>GSTIN: 33ALNPJ1906G1ZC</strong>
+        </div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="doc-title">Bill of Supply</div>
+      <div class="doc-sub">- Composition Dealer</div>
+    </div>
+  </div>
+
+  <!-- TO / META -->
+  <div class="meta-row">
+    <div>
+      <div class="bill-to-lbl">Bill To</div>
+      <div class="bill-to-name">Customer Name</div>
+      <div class="bill-to-line">
+        Ph :&nbsp; ____________________<br>
+        Addr:&nbsp; ____________________<br>
+        GSTIN:&nbsp; _________________
+      </div>
+    </div>
+    <div class="meta-box">
+      <div class="mr">
+        <div class="ml">Bill No.</div>
+        <div class="mv">BS-____-____</div>
+      </div>
+      <div class="mr">
+        <div class="ml">Date</div>
+        <div class="mv" id="bDate">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEMS TABLE -->
+  <div class="sec-lbl">Items</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:4%">#</th>
+        <th>Description</th>
+        <th style="width:9%;text-align:center">Qty</th>
+        <th style="width:8%;text-align:center">Unit</th>
+        <th style="width:13%;text-align:right">Rate (₹)</th>
+        <th style="width:14%;text-align:right">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="color:#94a3b8;font-size:11px">1</td>
+        <td><div class="iname">Item Name</div><div class="ibrand">Brand / Details</div></td>
+        <td class="c" style="font-weight:700">—</td>
+        <td class="c" style="color:#666">—</td>
+        <td class="r" style="color:#444">0.00</td>
+        <td class="r" style="font-weight:900">0.00</td>
+      </tr>
+      <tr><td style="color:#94a3b8;font-size:11px">2</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td style="color:#94a3b8;font-size:11px">3</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td style="color:#94a3b8;font-size:11px">4</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td style="color:#94a3b8;font-size:11px">5</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <!-- TOTALS -->
+  <div class="tot-wrap">
+    <div class="tot-box">
+      <div class="tr"><span>Sub Total</span><span>0.00</span></div>
+      <div class="tr"><span>Discount</span><span>− 0.00</span></div>
+      <div class="tr-grand"><span>GRAND TOTAL (₹)</span><span>0.00</span></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-row">
+    <div class="pay-box">
+      <div class="pay-title">Payment Instructions</div>
+      <div class="pay-line">
+        <b>Account Name :</b> T.R.T. GENERAL STORE<br>
+        <b>Account No &nbsp;&nbsp;:</b> 0800073000000013<br>
+        <b>IFSC Code &nbsp;&nbsp;&nbsp;:</b> SIBL0000800<br>
+        <b>Bank &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</b> South Indian Bank, PERAMBALUR
+      </div>
+    </div>
+    <div class="sig-col">
+      <div class="sig-for">For, TRT GENERAL STORE</div>
+      <div class="sig-img">
+        <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABSAOIDASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAEHBQYCBAgD/8QAORAAAQQCAQMCBAQEAgsAAAAAAQACAwQFBhEHEiETMRQyQVEIFSJCFiNhcYGCJTNDUmJjcpKxstH/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8A9loiICIiAiKCglFCIJRQiCUUIglFCIJRQiCUUIglFCIJRQiCUUKQgIiICIiAiIgIiICIiAoKlQUGrdTt6wnTzWP4gz7L0lYzsrsjp1zNK+R3Pa0Ae3sfJIH+JC13H7/u+xY2C3rHSzKV47MffHPsF2Ki1nPsXRt9SXj/ACjlWWiCquiWX6gW9137C79k8ZcmxlqmaseOi7YIGTQeoWMLgHkeWjl/J5B+62XqxttrU9dgdiKLMjn8rbjx2Hpvd2smsyckF5+kbWtc9x+zT91j9Bj46tdSZg0Dus45pI9yRTb/APVqu77Bksz10oYrT8ZBnr+vYyUmV8nFLG3LLwwvsvHkOZFG/iJv63eoflHLgE65b6uYXq7gNZ2DcsHs1XI07F3J14MR8M7HxMAaxzXtcS4OkcGN7vJ7XePB43bbd0s1M+zVNUw/59sbo2zTxOm9GtQhdyGyWJeD288HtY0F7uDwOPK+mo65jdHxuSzOZzQt5K84WMzm772xeqR4aPftiiYDwxg8NH3JJNPYHqTlKHTPZtt1DWpchcu3LuSt5nIEwUAfUdHAyNxHfYIjZExrWDt58dwQcdQ6idTNt6v5LRcjsON16u0WBi7+PxAlZefWkDLDGmZ7uQ13cA7gc9h/srE6f5vc4urOe0jO5WrsOOx2KrXPzOOiK0kE8r3gQSBri1xLG94IA4H91p2o4DB9M48bjMdFY3jqj8H2RxyyA/ACXl73PI/TVr973OLj+uQk8d5PAtnpzqztXw0zbtsZDNZGw69lr3Z2/E2XgAlo/axoDWMb9GtH15JDZkREBFj8Xm8PlLN+tjcnUtzY6f4e6yGUONeXgHsfx7Hg+xWF6bb5gOoGEu5nX3zupU781F8kzQ0PfFxy9pBILCCCD9vsg2pF0H5nEtwUueGRrSYuKB9h9uKQPi9JoJc4ObyCAAfb7Lz5n+o3UfWMxguo+w5KjX1LOfENh1cwBs8NdsDpYJPU+Z1iQtaCz2BkDf8ApD0kuL3NYOXuDRzxyTwtO1/qFi8l0frdSrcL8dj5cYchJFI8PdGACe3kfMeRwOB55Hheb963DcepfQ2nayhqslwzqmYzBqMLA6Wa2G1Kg8khwhd6rz7jmP7lB7DUhQfdSEBERAREQEREBERAREQFBUoUHEEHngg8eCuFmR0VeSVkT5nMYXCNnHc8gew58clVBpVh/Rmva1/cGzSYG1kZ7dbai4yRvdNIXdl36wvHIaJP9W4Aclp8LfNp33VNd1h2w3MxVmqOAFZtWVs0luQ/JFC1pJke4+AB/wCEFL9K6PUbqRt+45jMTzaLrlnKiK7iqb/9JTSRQRMDHWOOY2dnYSWcO5JA491iOk+6VKuybRpvSfEYatk7OblNmxkJfQp46tFxBCQ3n1LMjhG5/DT7vPc5Xl0ow+TwWh+vl4BHm8lNYy2QhaeRHYneZDF/XsBbH/XsVeadc6QydCdYG7zatfBxcYdHZbHPYdI4cuYxg5kMncSO1o7uf6oO91I6JZTbNTfHPu9/IbR60csd++O2tGGu5cyKvHwyHkfvAc8cfMVTmG07qL/B2J1OruptUslsU+Pbr7pnhjo6M00sjm23AywgmFoHa0/M0nzyFf8A+H/Wr+BxOYvzQ5TFYzLXRZxWCvWXzSYyuGBoDi8kse8gvMfJDOQ33BWrdIu3KdZs5VAcY9YuZdxHggS3LbS3z9+yJ/8A3IN16NWtPhp3cHg8G7XM1WcJcvi7fm6JHf7WSQkmdrvPbN3ODh9foMr1O2O7gMLXq4SKKxsOYstx+Iik5LPXcCTK8Dz6cbWukdx9G8e5C+276ZjtmNa8J58XnaHJx2XpkNsVSfcefD4z+6NwLXD3HPBFD71vO5VOtWv6dm4sXjs/HjZq9DOlwGOY6y9rTd7HnlsojiexsJJHqP47i0+Qx+ag3Tp3seR2rRtk2Lbma+YjvDrsvqw5KV72F8VaHgiOSONznHtIDGljeT+oK8s31R1uDUMXmcJaizF3PMYMFj4ZAZrsrx+lvHPLGt/e4+GAO58jhbLp+vY3Vdeq4PFRvFeuCXSSO7pJpHHufLI79z3uJc531JKxmH0PSdZzOQ2bBajjKmXste+aerWaJpCfLg0/TuPuBxyfdBR3SjFZPI4KzpjMgJMtteYv5faspVBjcyiyw6AsYfcGZ0bmM+oYZHeCAss6/FruW2fo9rT46GZ2DYgaMcEYaKePnrRyT2GtA4DWNZM1v/GWD7rYvwl6rlMB03my2w07tPNZu7LZmr3Gls1aFr3NhiIPkAN5cB/zCrJ/hXXv4yO4/lUH5+afwPx3nv8AQ7u7s9+Pf68c/TnhBQGWbjOmfSveek8+QZTr1JW28T8TLwZsVanZ6vBPl3pl07HceeO0n5hzsHT1zOsXWCXqBNVc3UNRc/H61FI0tbatHj1bfYR4Ab2tb/gfBBCtHqVoet9QNbsYXYcdXn74ZGVrRhY6em9zePUic4HsePB5H2HK+vTbT8VoWlY7VcMZn1aTDzLM7mSZ7nFz5Hn6uc4kn+6Cl+n/AOaZrZoujn5ZLFhtGty2slakb/ItkSukx1cAe7QHMkcPr6QC7sHTs9OPw5x6heuVruTyGcpG3ZiYQyaaW/Dx7+TwwNbyf91X6GgEkAAn3PHuq0/EBmMXhcfqNnM3YqdEbRUkmlk54AibJMPABJJdG0AAEkkcIN42rP4vWcNJlsxYMNZj2RjtYXvkke4MYxjR5c5ziAAPJ5WVHsq41/HZjeNlo7hs2OkxmGxzjLgMPZbxP6pBb8ZZb7Nk7SQyPyWBxJ/UeG2OgIiICIiAiIgIiICIiAoKlQUHGRjJI3RyMa9jwWua4cgg+4IWpYPph07wewfn+H0vBUcmCSyxBTY10ZPuWcDhp9/I491t6IC13D6NpmHzdjN4rVMJRydlxfNbgoxslc4nknuA55JJJ+/1WxIgKoPw1ihfs9R9lpv7zktxuMLuOP0QhjGj/wBj/mVvrq47H0MbC+HHUatOKSR0r2V4mxtc9x5c4gAcuJ8k+5QdpdTLY3H5fHWMblaNa9SsMMc1exEJI5G/ZzT4IXbRBXMet7bo7u7SLIzmBHk6/k7JEtcfapZdyQ3jjiKXlv2cweFzi6m2LuSxWLxmh7W6/avMgvQ3aLqzcfAfnnfKeYngeOGseS76Kw0QEREBERBWO3dTL8u22tD6c4QZ/aKoab01pzocfiw4Ah08gHLjwQRGzlxHPkcFYGTT7FHq30+yW15uXYtinmvzSWHt9OvA1lYgR14AS2NoL2nuPLyQCXewF0siiY972Rsa+Q8vcGgFx445P38KuOqOUpYbqn0zt3i5rLN+5j43NaXfzZoOGDx9CW+/sPqgspSFCkICIiAiIgIiICIiAiIgKCpUFAREQEREBERAREQEREBERAREQFg9k1TA7Fk8LksvS+Js4S38Zj3+o5vpS9pb3cAgO8H2PI8BZxEBSFCkICIiAiIgIiICIiAiIgKCiICIiAiIgIiICIiAiIgIiICIiAiIgKQiICIiAiIgIiIP/9k=" alt="Signature">
+      </div>
+      <div class="sig-line">Authorized Signatory</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <div class="thank">Thank you for your business!</div>
+    <div class="legal">
+      This is a Bill of Supply under Section 31(3)(c) of the CGST Act, 2017.<br>
+      Issued under the GST Composition Scheme. Tax invoice not applicable.
+    </div>
+  </div>
+
+</div>
+<script>
+  document.getElementById('bDate').textContent =
+    new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "identifier": "main-capability",
+  "description": "Capability for the main TRT ShopOS window",
+  "windows": [
+    "main",
+    "print-*"
+  ],
+  "permissions": [
+    "core:default",
+    "shell:default"
+  ]
+}

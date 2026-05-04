@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "c:\\Users\\user\\Downloads\\trtshop-v3.3-fixed\\bill-pwa\\src\\lib"
+    ],
+    "allow": [
+      "Bash(cargo check *)"
+    ]
+  }
+}

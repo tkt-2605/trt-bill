@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRT ShopOS — Complete QA Test Plan v3.3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+:root{--bg:#0d0f14;--bg2:#13161d;--bg3:#1a1e28;--bg4:#20253300;--border:#1e2436;--border2:#252c40;--text:#dde2f0;--text2:#7b839c;--text3:#484e63;--green:#2dd4bf;--green-bg:rgba(45,212,191,.07);--red:#fb7185;--red-bg:rgba(251,113,133,.07);--amber:#f59e0b;--amber-bg:rgba(245,158,11,.07);--blue:#60a5fa;--blue-bg:rgba(96,165,250,.07);--purple:#a78bfa;--purple-bg:rgba(167,139,250,.07);--mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.65}
+.shell{display:flex;min-height:100vh}
+/* sidebar */
+.sidebar{width:268px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin}
+.brand{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.brand .eye{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.brand h1{font-size:17px;font-weight:800;line-height:1.2}
+.brand .ver{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:3px}
+.nlabel{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:10px 20px 4px;font-weight:700}
+.nitem{display:flex;align-items:center;gap:9px;padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text2);text-decoration:none;margin:0 6px;transition:all .12s}
+.nitem:hover{background:var(--bg3);color:var(--text)}
+.nitem .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.nitem .chip{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text3);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+/* main */
+.main{flex:1;min-width:0;padding:44px 52px;max-width:980px}
+.ph{margin-bottom:44px;padding-bottom:28px;border-bottom:1px solid var(--border)}
+.ph .eye{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.ph h1{font-size:34px;font-weight:800;line-height:1.15;color:var(--text)}
+.ph p{margin-top:12px;color:var(--text2);font-size:14px;max-width:620px;line-height:1.75}
+/* stat grid */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:44px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px 18px}
+.stat .n{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;margin-bottom:5px}
+.stat .l{font-size:11px;color:var(--text2);font-weight:600;letter-spacing:.03em}
+/* section */
+.section{margin-bottom:52px}
+.sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.sicon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;margin-top:2px}
+.stitle{font-size:19px;font-weight:800;color:var(--text);line-height:1.3}
+.ssub{font-size:12.5px;color:var(--text2);margin-top:4px;line-height:1.6;max-width:600px}
+/* card */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;margin-bottom:12px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:11px;padding:13px 17px;cursor:pointer;user-select:none;transition:background .12s}
+.card-head:hover{background:var(--bg3)}
+.tid{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--text3);min-width:52px;flex-shrink:0}
+.ttitle{font-size:13.5px;font-weight:700;color:var(--text);flex:1;line-height:1.4}
+.badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:5px;letter-spacing:.04em;flex-shrink:0}
+.b-ok{background:var(--green-bg);color:var(--green)}
+.b-crit{background:var(--red-bg);color:var(--red)}
+.b-warn{background:var(--amber-bg);color:var(--amber)}
+.b-bug{background:var(--purple-bg);color:var(--purple)}
+.b-info{background:var(--blue-bg);color:var(--blue)}
+.chev{font-size:11px;color:var(--text3);transition:transform .18s;flex-shrink:0}
+.card.open .chev{transform:rotate(90deg)}
+.body{padding:0 17px 17px;display:none;border-top:1px solid var(--border)}
+.card.open .body{display:block}
+.inner{padding-top:15px}
+/* steps */
+.steps{counter-reset:s;list-style:none;margin:11px 0}
+.steps li{position:relative;padding:7px 0 7px 34px;color:var(--text2);font-size:13px;border-left:2px solid var(--border);margin-left:14px}
+.steps li:last-child{border-left-color:transparent}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-11px;top:7px;width:20px;height:20px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--text3)}
+/* expect block */
+.eb{border-radius:9px;overflow:hidden;margin-top:13px}
+.eb-h{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding:7px 14px}
+.eb-r{display:flex;align-items:flex-start;gap:10px;padding:5px 14px;font-size:12.5px;color:var(--text2);border-bottom:1px solid rgba(255,255,255,.04)}
+.eb-r:last-child{border-bottom:none;padding-bottom:10px}
+.eb-r .ic{flex-shrink:0;margin-top:1px}
+.eb-r .fd{font-family:var(--mono);color:var(--text);font-size:11.5px;min-width:190px;flex-shrink:0}
+.eb-ok{background:var(--green-bg)}.eb-ok .eb-h{color:var(--green)}
+.eb-warn{background:var(--amber-bg)}.eb-warn .eb-h{color:var(--amber)}
+.eb-bug{background:var(--purple-bg)}.eb-bug .eb-h{color:var(--purple)}
+.eb-red{background:var(--red-bg)}.eb-red .eb-h{color:var(--red)}
+/* callouts */
+.bug-box{background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.22);border-radius:9px;padding:14px 15px;margin-top:13px}
+.bug-box .bt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--purple);margin-bottom:6px}
+.bug-box p,.note-box p{font-size:12.5px;color:var(--text2);line-height:1.7}
+.bug-box p+p,.note-box p+p{margin-top:6px}
+.note-box{background:var(--amber-bg);border:1px solid rgba(245,158,11,.18);border-radius:9px;padding:14px 15px;margin-top:13px}
+.note-box .bt{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.info-box{background:var(--blue-bg);border:1px solid rgba(96,165,250,.18);border-radius:9px;padding:14px 15px;margin-top:13px}
+.info-box .bt{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.info-box p{font-size:12.5px;color:var(--text2);line-height:1.7}
+/* divider */
+hr{border:none;border-top:1px solid var(--border);margin:44px 0}
+/* code */
+code{font-family:var(--mono);font-size:11.5px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;color:var(--amber)}
+strong{color:var(--text);font-weight:700}
+/* bug table */
+.bug-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12.5px}
+.bug-table th{text-align:left;padding:9px 12px;border-bottom:2px solid var(--border2);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:700}
+.bug-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text2);line-height:1.55}
+.bug-table tr:last-child td{border-bottom:none}
+.bug-table td:first-child{font-family:var(--mono);color:var(--text);font-weight:700;white-space:nowrap}
+.sev-crit{color:var(--red);font-weight:700}
+.sev-high{color:var(--amber);font-weight:700}
+.sev-med{color:var(--blue);font-weight:700}
+.sev-low{color:var(--text2)}
+@media print{.sidebar{display:none}.body{display:block!important}.chev{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="sidebar">
+  <div class="brand">
+    <div class="eye">QA Test Plan</div>
+    <h1>TRT ShopOS</h1>
+    <div class="ver">v3.3 · Source-read complete</div>
+  </div>
+  <div class="nlabel">Billing Flows</div>
+  <a href="#cash"    class="nitem"><span class="dot" style="background:var(--green)"></span>Cash Bills<span class="chip">TC 01–05</span></a>
+  <a href="#credit"  class="nitem"><span class="dot" style="background:var(--amber)"></span>Credit Bills<span class="chip">TC 06–12</span></a>
+  <a href="#split"   class="nitem"><span class="dot" style="background:var(--blue)"></span>Split Payments<span class="chip">TC 13–17</span></a>
+  <a href="#edit"    class="nitem"><span class="dot" style="background:var(--red)"></span>Bill Editing<span class="chip">TC 18–21</span></a>
+  <div class="nlabel">Returns & Stock</div>
+  <a href="#return"  class="nitem"><span class="dot" style="background:var(--amber)"></span>Returns<span class="chip">TC 22–27</span></a>
+  <a href="#stock"   class="nitem"><span class="dot" style="background:var(--red)"></span>Stock SSOT<span class="chip">TC 28–31</span></a>
+  <div class="nlabel">Loyalty</div>
+  <a href="#loyalty" class="nitem"><span class="dot" style="background:var(--purple)"></span>Loyalty Points<span class="chip">TC 32–39</span></a>
+  <div class="nlabel">Operations</div>
+  <a href="#po"      class="nitem"><span class="dot" style="background:var(--blue)"></span>Purchase Orders<span class="chip">TC 40–45</span></a>
+  <a href="#credit-mgmt" class="nitem"><span class="dot" style="background:var(--amber)"></span>Credit Mgmt<span class="chip">TC 46–51</span></a>
+  <a href="#cash-counter" class="nitem"><span class="dot" style="background:var(--green)"></span>Cash Counter<span class="chip">TC 52–57</span></a>
+  <div class="nlabel">Findings</div>
+  <a href="#bugs"    class="nitem"><span class="dot" style="background:var(--red)"></span>Bug Registry</a>
+  <a href="#design"  class="nitem"><span class="dot" style="background:var(--text3)"></span>Design Notes</a>
+</nav>
+
+<main class="main">
+
+<div class="ph">
+  <div class="eye">TRT ShopOS · v3.3 · Full Source Audit</div>
+  <h1>Complete State-Consistency<br>QA Test Plan</h1>
+  <p>Every path that changes <strong>stock, cash, credit balance, supplier balance, or loyalty points</strong> is tested forward and backward. All 9 bugs and design gaps were found by reading the source — zero runtime execution required. Applies SETUP.sql + PATCH_v3_1 + PATCH_v3_2 + PATCH_v3_3.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" style="color:var(--text)">57</div><div class="l">Total Test Cases</div></div>
+  <div class="stat"><div class="n" style="color:var(--red)">9</div><div class="l">Bugs Found</div></div>
+  <div class="stat"><div class="n" style="color:var(--amber)">5</div><div class="l">Design Warnings</div></div>
+  <div class="stat"><div class="n" style="color:var(--purple)">2</div><div class="l">Critical (data loss)</div></div>
+  <div class="stat"><div class="n" style="color:var(--green)">3</div><div class="l">High Severity</div></div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════ CASH BILLS ══════════════════════════ -->
+<div class="section" id="cash">
+  <div class="sh">
+    <div class="sicon" style="background:var(--green-bg)">💵</div>
+    <div><div class="stitle">Cash Bills — Create, Cancel, Restore</div><div class="ssub">Stock moves on create and restores on cancel. Cash counter mirrors every direction. No credit ledger is ever touched for a cash bill.</div></div>
+  </div>
+
+  <div class="card open" id="tc01">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-01</span><span class="ttitle">Simple cash bill — stock deducted, payment row created, cash counter credited</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Note product P1 current <code>SUM(stock_movements.quantity_change)</code> = S₀. Note cash counter <code>expectedNow</code> = C₀.</li>
+        <li>Create cash bill: 3 units P1 @ ₹100 = ₹300. Confirm.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected After Bill</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock SUM(P1)</span><span>S₀ − 3. One 'sale' movement row via adjust_stock().</span></div>
+        <div class="eb-r"><span class="ic">💳</span><span class="fd">payments row</span><span>method='cash', amount=300, bill_id=new bill</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>+₹300 direction='in', source_type='bill_sale' — recorded via record_cash_movement RPC</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">credit_ledger</span><span>No rows for this bill</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">customers.balance</span><span>Unchanged — cash sale never touches credit</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-02</span><span class="ttitle">Cancel cash bill — stock restored, cash counter debited, all atomically in one Postgres transaction</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>From TC-01 state. Bills page → find bill → Cancel → Confirm.</li>
+        <li><code>cancel_bill(bill_id, operator_id)</code> RPC runs — PATCH_v3_3 FIX-02 version.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected After Cancel</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock SUM(P1)</span><span>Back to S₀ — 'adjustment' movement row with +3 quantity_change</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills.status</span><span>'cancelled'</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>−₹300 direction='out', source_type='bill_cancel_refund'</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">credit_ledger</span><span>Still no rows — cash cancel never touches credit</span></div>
+      </div>
+      <div class="note-box"><div class="bt">⚡ Why This Is Atomic But Cash Counter Is Not</div>
+        <p>The <code>cancel_bill</code> RPC wraps bill-status update, stock restore, and credit reversal in one Postgres transaction. Cash counter is logged <em>after</em> the RPC in JS, wrapped in try/catch that swallows errors — intentionally non-blocking. If the cash counter log fails, the bill is still correctly cancelled in DB.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-03</span><span class="ttitle">Restore cancelled cash bill — stock re-deducted, cash counter re-credited, stock availability checked first</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>From TC-02 state (bill cancelled, stock at S₀). Bills → Show Cancelled → Restore.</li>
+        <li><code>restore_bill</code> RPC runs: locks product with FOR UPDATE, then aggregates SUM(movements), then deducts.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected After Restore</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock SUM(P1)</span><span>S₀ − 3 again — second 'adjustment' movement with −3</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills.status</span><span>'paid'</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>+₹300 direction='in', source_type='bill_restore_reinstate'</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-04</span><span class="ttitle">Restore fails if stock was consumed after cancel — TOCTOU-safe lock prevents over-sell</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Cancel a bill with 10 units of P1 (stock goes back +10).</li>
+        <li>Sell all 10 units in a new bill (stock at 0).</li>
+        <li>Attempt Restore on the original cancelled bill.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>INSUFFICIENT_STOCK (P0001) — "have 0, need 10 to restore"</span></div>
+        <div class="eb-r"><span class="ic">🔒</span><span class="fd">bills.status</span><span>Stays 'cancelled' — transaction rolled back entirely</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">Stock</span><span>Unchanged — no partial deduction</span></div>
+      </div>
+      <div class="note-box"><div class="bt">TOCTOU Fix — PATCH_v3_3 FIX-03</div>
+        <p>restore_bill does <code>SELECT p.name … FOR UPDATE</code> (locks product row) then separately aggregates stock_movements. The lock prevents a race where two concurrent restores both pass the availability check but together over-sell. The old version used <code>LEFT JOIN</code> without locking, creating a check-then-act gap.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-05</span><span class="ttitle">Double-cancel guard — cancelling an already-cancelled bill errors cleanly with no duplicate stock restore</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Take a bill with status='cancelled'. Call <code>cancel_bill</code> again (simulate double-click).</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>BILL_ALREADY_CANCELLED (P0044)</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">Stock movements</span><span>No extra row — guard fires before any DB write</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ CREDIT BILLS ══════════════════════════ -->
+<div class="section" id="credit">
+  <div class="sh">
+    <div class="sicon" style="background:var(--amber-bg)">📋</div>
+    <div><div class="stitle">Credit Bills — Balance, Cancel, Restore</div><div class="ssub">Customer credit balance must increase on bill, decrease on cancel. Every change must have a corresponding credit_ledger entry.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-06</span><span class="ttitle">Credit bill — customers.balance increases by bill total, credit_ledger 'debit' entry written</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer B: <code>balance=₹500</code>. Select in Billing, choose payment method Credit.</li>
+        <li>Bill total = ₹800. Confirm.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>500 + 800 = ₹1,300</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger row</span><span>entry_type='debit', amount=800, balance_after=1300</span></div>
+        <div class="eb-r"><span class="ic">💳</span><span class="fd">payments row</span><span>method='credit', amount=800</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">cash counter</span><span>No movement — credit sales never hit cash counter</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">loyalty points</span><span>Not earned — UI blocks credit + loyalty combination (line 927 Billing.jsx)</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-07</span><span class="ttitle">Cancel credit bill — balance decreases by credit amount, 'credit' reversal ledger entry written</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>From TC-06 state. balance=₹1,300. Cancel the ₹800 credit bill.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>GREATEST(0, 1300 − 800) = ₹500</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger row</span><span>entry_type='credit', amount=800, notes='[REVERSED] Cancelled bill …'</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock</span><span>Restored — 'adjustment' movement +qty</span></div>
+      </div>
+      <div class="note-box"><div class="bt">Why GREATEST(0, …)?</div>
+        <p>If the customer partially settled their debt between bill creation and cancellation, <code>balance</code> might already be below ₹800. GREATEST(0,…) prevents balance going negative (which would mean the shop owes the customer). This is a deliberate defensive floor.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-08</span><span class="ttitle">Hard credit limit blocks over-limit bill at both UI and DB layer</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer C: <code>credit_limit=1000</code>, <code>balance=800</code>, <code>credit_enforcement='hard'</code>.</li>
+        <li>Attempt credit bill for ₹300 (would make balance ₹1,100).</li>
+        <li>Test UI path and direct RPC call separately.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">UI check</span><span>Toast: "Credit limit exceeded! Limit: 1000, New Balance: 1100" — bill not submitted</span></div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">DB check</span><span>CREDIT_LIMIT_EXCEEDED (P0002) — full rollback, no bill row, no stock movement</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-09</span><span class="ttitle">Walk-in customer (id=1) cannot receive credit — guarded at UI and DB</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps"><li>Select Walk-in (id=1). Try credit payment. Submit.</li></ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">UI</span><span>Toast: "Select a customer for credit" — (Billing.jsx line 466)</span></div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">DB</span><span><code>v_cust_id != 1</code> guard in RPC — no credit_ledger entry for Walk-in even if called directly</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-10</span><span class="ttitle">Restore cancelled credit bill — balance and ledger re-applied correctly</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>From TC-07 state (cancelled credit bill, balance=₹500). Restore the bill.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>500 + 800 = ₹1,300 again</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger row</span><span>entry_type='debit', notes='[RESTORED] Bill …'</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock</span><span>Re-deducted — second 'adjustment' movement −qty</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-11</span><span class="ttitle">Credit ledger running balance — multiple bills chain correctly, balance_after matches customers.balance</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Create 3 credit bills for Customer D: ₹200, ₹300, ₹150. Record a cash payment of ₹400.</li>
+        <li>Query <code>credit_ledger WHERE customer_id=D ORDER BY id</code>.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected Ledger Trail</div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">Row 1</span><span>debit 200, balance_after=200</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">Row 2</span><span>debit 300, balance_after=500</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">Row 3</span><span>debit 150, balance_after=650</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">Row 4</span><span>credit 400, balance_after=250</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>250 — must equal last row's balance_after</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-12</span><span class="ttitle">clear_credit_bill flow — DEAD: Credit tab queries status='unpaid' which no bill ever has</span>
+      <span class="badge b-bug">BUG B-05</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Open Credit tab in Other.jsx. Select a customer with outstanding credit bills.</li>
+        <li>Observe: the "Bills to Clear" list is always empty for every customer.</li>
+        <li>Inspect: <code>Other.jsx line 2270</code> queries <code>.eq('status', 'unpaid')</code>. All bills in DB have status <code>'paid'</code>, <code>'cancelled'</code>, or <code>'void'</code>. <code>'unpaid'</code> never gets set by any current RPC.</li>
+      </ol>
+      <div class="bug-box"><div class="bt">🐛 Bug B-05 — clear_credit_bill is completely unreachable from the UI</div>
+        <p><code>create_complete_bill</code> (all versions including PATCH_v3_3) sets <code>status = 'paid'</code> for every bill regardless of payment method. The <code>clear_credit_bill</code> RPC expects a bill in status <code>'paid'</code> and then throws <code>BILL_ALREADY_PAID</code>. There is no code path that creates a bill with status <code>'unpaid'</code>.</p>
+        <p>The constraint was added in PATCH_v3_1 SEC-07 to handle a previous code version's behaviour. The current code never uses it. Result: the per-bill settlement flow in the Credit tab is silently dead. Only the bulk <code>record_credit_payment</code> flow (lump-sum payment) works.</p>
+        <p><strong>Fix:</strong> In <code>create_complete_bill</code>, when <code>v_has_credit = true</code>, insert the bill with <code>status = 'unpaid'</code>. The bill moves to <code>'paid'</code> only when cleared via <code>clear_credit_bill</code>. This also correctly models "goods delivered on credit vs goods paid for".</p>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ SPLIT PAYMENTS ══════════════════════════ -->
+<div class="section" id="split">
+  <div class="sh">
+    <div class="sicon" style="background:var(--blue-bg)">✂️</div>
+    <div><div class="stitle">Split Payments</div><div class="ssub">PATCH_v3_3 FIX-01 added payments[] array support. Split bills create multiple payment rows. Each portion must be correctly reverse-mirrored on cancel/return.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-13</span><span class="ttitle">Split cash + UPI — two payment rows, cash counter only for cash portion</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Total ₹1,000. Switch to split mode: ₹400 cash + ₹600 UPI. Confirm.</li>
+        <li>RPC receives <code>payments: [{method:'cash',amount:400},{method:'upi',amount:600}]</code>.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💳</span><span class="fd">payments rows</span><span>Two rows: (cash, 400) and (upi, 600)</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>+₹400 only — JS loops split array, logs only method='cash' entries</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">credit_ledger</span><span>No entry — no credit in this split</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-14</span><span class="ttitle">Split cash + credit — credit balance updated for credit portion only</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer E: balance=₹100. Split: ₹400 cash + ₹600 credit = ₹1,000.</li>
+        <li>RPC derives <code>v_has_credit=true, v_credit_amount=600</code> from payments array.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>100 + 600 = ₹700 (credit portion only, not full ₹1,000)</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger</span><span>debit 600, balance_after=700</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>+₹400 only</span></div>
+      </div>
+      <div class="bug-box"><div class="bt">🐛 Bug B-01 — Loyalty CAN be earned on split bills containing credit</div>
+        <p>The UI disables the single-payment Credit button when <code>loyaltyMode !== 'none'</code> (Billing.jsx line 927). But in split mode you can add a credit row while loyalty is still active — the disable guard only applies to the single-payment Credit button. The DB RPC also has no check for this combination. A cashier can earn loyalty points on a split bill that partially uses credit.</p>
+        <p><strong>Fix:</strong> When any payment in the split array has <code>method='credit'</code>, auto-set <code>loyaltyMode='none'</code> and disable loyalty. Also add a DB-level guard: if <code>v_has_credit = true</code>, force <code>v_loyalty_mode = 'none'</code>.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-15</span><span class="ttitle">Cancel split cash + credit bill — cancel_bill derives both portions correctly via separate aggregating query</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>From TC-14 state (balance=₹700). Cancel the bill.</li>
+        <li>PATCH_v3_3 FIX-02: <code>cancel_bill</code> uses <code>bool_or(method='credit')</code> and <code>SUM(CASE WHEN method='credit'…)</code> on payments table, not LEFT JOIN which crashed on multi-payment bills.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>GREATEST(0, 700 − 600) = ₹100 (back to original)</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger row</span><span>entry_type='credit', amount=600, notes='[REVERSED]…'</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>−₹400 direction='out', source_type='bill_cancel_refund'</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock</span><span>Fully restored</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-16</span><span class="ttitle">Split total mismatch — UI blocks submit until split rows sum exactly to bill total</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Total=₹1,000. Split: ₹400 + ₹500 = ₹900. Observe submit button and remaining indicator.</li>
+        <li>Adjust to ₹400 + ₹600. Observe again.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🔴</span><span class="fd">Split = ₹900</span><span>Submit disabled. "Remaining: ₹100" shown in red</span></div>
+        <div class="eb-r"><span class="ic">🟢</span><span class="fd">Split = ₹1,000</span><span>Submit enabled. "✓ Matches" in green</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-17</span><span class="ttitle">Idempotency — double-submit with same idempotency_key creates exactly one bill</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Simulate double-click or call <code>create_complete_bill</code> twice with same <code>idempotency_key</code>.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">✅</span><span class="fd">Second call</span><span>Returns <code>{idempotent: true}</code> with same bill_number — no second stock deduction</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock_movements</span><span>Only one 'sale' row, not two</span></div>
+        <div class="eb-r"><span class="ic">💳</span><span class="fd">payments rows</span><span>Only one set, not doubled</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ BILL EDITING ══════════════════════════ -->
+<div class="section" id="edit">
+  <div class="sh">
+    <div class="sicon" style="background:var(--red-bg)">✏️</div>
+    <div><div class="stitle">Bill Editing (update_complete_bill)</div><div class="ssub">Same-day edits only. Stock delta is correctly re-applied. CRITICAL: credit balance and loyalty points are NOT updated on edit — this is Bug B-07.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-18</span><span class="ttitle">Edit cash bill — stock delta correct, payment amount updated</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Same-day cash bill: P1 qty=3, P2 qty=2. Edit: change P1 to qty=5, remove P2.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">P1 stock</span><span>−2 additional (5−3): an 'adjustment' +3 (old reverse) then 'sale' −5 (new deduct)</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">P2 stock</span><span>+2 back: 'adjustment' +2 (item removed)</span></div>
+        <div class="eb-r"><span class="ic">💳</span><span class="fd">payments.amount</span><span>Updated to new total (UPDATE payments SET amount = v_total)</span></div>
+        <div class="eb-r"><span class="ic">⛔</span><span class="fd">bills.bill_date != today</span><span>RPC throws BILL_NOT_SAME_DAY (P0043) — only today's bills editable</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-19</span><span class="ttitle">Edit credit bill — customers.balance is NOT updated — silent financial drift</span>
+      <span class="badge b-bug">BUG B-07</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Same-day credit bill: ₹500, customer balance=₹500. Edit: change total to ₹700.</li>
+        <li>Check <code>customers.balance</code>, <code>credit_ledger</code>, <code>payments.amount</code>.</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Actual Behaviour</div>
+        <div class="eb-r"><span class="ic">💳</span><span class="fd">payments.amount</span><span>Updated to ₹700 — correct</span></div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">customers.balance</span><span>Still ₹500 — NOT updated to ₹700</span></div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">credit_ledger</span><span>No new entry — the ₹200 delta is invisible to the ledger</span></div>
+      </div>
+      <div class="bug-box"><div class="bt">🐛 Bug B-07 — update_complete_bill skips credit balance and loyalty entirely</div>
+        <p><code>update_complete_bill</code> (PATCH_v3_1 P-09, lines 412–569) has zero references to <code>credit_ledger</code>, <code>customers.balance</code>, <code>loyalty_ledger</code>, or <code>customers.loyalty_points</code>. After editing a credit bill, the customer's outstanding balance is wrong. After editing a bill that earned points, the points balance is wrong.</p>
+        <p><strong>Fix:</strong> Add Step 6a after updating bill totals: compute the delta between old and new <code>total_amount</code>. If the bill has a credit payment, insert a corrective <code>credit_ledger</code> entry (entry_type = delta > 0 ? 'debit' : 'credit') and update <code>customers.balance</code>. Similarly recompute and patch loyalty_points if <code>points_added</code> changed.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-20</span><span class="ttitle">Edit a cancelled bill — blocked by RPC status guard</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps"><li>Attempt <code>update_complete_bill</code> on a bill with status='cancelled'.</li></ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>BILL_NOT_EDITABLE (P0042) — status must be 'paid'</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-21</span><span class="ttitle">Edit stock check — new items validated for available stock before old items returned</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Bill originally has 3 units P1. Edit to require 10 units P1, but only 4 units currently in stock (3 from original bill + 1 other). Stock after old-items reversal = 3+1=4. Need 10 → should fail.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>INSUFFICIENT_STOCK (P0001) — after reversing old items, check new items against updated stock</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">Final stock</span><span>Unchanged from before the edit attempt — full rollback</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ RETURNS ══════════════════════════ -->
+<div class="section" id="return">
+  <div class="sh">
+    <div class="sicon" style="background:var(--amber-bg)">↩️</div>
+    <div><div class="stitle">Bill Returns</div><div class="ssub">return_bill reverses stock and credit proportionally. Loyalty is NOT reversed (Bug B-03). Return does not cancel the bill — status stays 'paid'.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-22</span><span class="ttitle">Full cash bill return — stock restored, cash counter debited pro-rata, bill stays 'paid'</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Cash bill: 5 units P1 @ ₹100 = ₹500. Return all 5. Confirm.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock_movements row</span><span>movement_type='return_in', quantity_change=+5</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>−₹500 direction='out', source_type='bill_return_refund'</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills.status</span><span>Still 'paid' — return does NOT cancel the bill</span></div>
+        <div class="eb-r"><span class="ic">📋</span><span class="fd">bill_returns row</span><span>total_refund=500</span></div>
+      </div>
+      <div class="note-box"><div class="bt">UI Labelling Error</div>
+        <p>The return modal says "Issue Store Credit & Restore Stock" for ALL bills. For cash bills, this is factually wrong — the customer gets cash back (cash counter out), not a credit balance entry. The "Permanent Store Credit" label is only accurate for credit-payment bills.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-23</span><span class="ttitle">Partial credit bill return — credit balance reduced by pro-rated share only</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Credit bill: ₹400, customer balance=₹600. Return 2 of 4 items = ₹200 refund (50% of bill).</li>
+        <li>Credit was 100% of payment. Pro-rated credit refund = 200 × (400/400) = ₹200.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>GREATEST(0, 600 − 200) = ₹400</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger row</span><span>entry_type='credit', amount=200, notes='[RETURN] Refund for bill …'</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock</span><span>+2 units via 'return_in' movement</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-24</span><span class="ttitle">Return on cash bill — loyalty points earned on original sale are NOT reversed</span>
+      <span class="badge b-bug">BUG B-03</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer earned 10 points on a ₹500 cash bill. Return all items. Check loyalty.</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Actual Behaviour</div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">customers.loyalty_points</span><span>Unchanged — still 10. return_bill has zero loyalty code.</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">loyalty_ledger</span><span>No reversal entry written</span></div>
+      </div>
+      <div class="bug-box"><div class="bt">🐛 Bug B-03 — return_bill never reverses loyalty points</div>
+        <p>The <code>return_bill</code> RPC (PATCH_v3_3 FIX-04) handles stock, credit, and cash counter correctly but has zero loyalty logic. Customers keep all earned points after returning goods — points leak on every return.</p>
+        <p><strong>Fix:</strong> After processing items, look up <code>bills.points_added</code>. Pro-rate: <code>reversed = ROUND(points_added × total_refund / bill_total, 2)</code>. If <code>reversed > 0</code> and customer has enough points, deduct and write a <code>loyalty_ledger</code> row with entry_type='return'.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-25</span><span class="ttitle">Cannot return a cancelled bill — UI hides button, DB blocks RPC</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">UI</span><span>Return button not shown for cancelled bills (Bills.jsx line 477)</span></div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">DB guard</span><span>CANNOT_RETURN_CANCELLED_BILL (P0046) if called directly</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-26</span><span class="ttitle">Return qty > sold qty — UI blocks, each item capped at sold quantity</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">UI guard</span><span>Toast: "Cannot return more than sold for [name]" — checked in processReturn() before RPC call</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-27</span><span class="ttitle">Partial split-payment return — cash counter and credit balance both pro-rated correctly</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Split bill: ₹400 cash + ₹600 credit = ₹1,000. Return 30% of items (₹300 refund).</li>
+        <li>Cash proportion = 400/1000 = 40%. Credit proportion = 600/1000 = 60%.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>−₹120 (300 × 0.4)</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>Reduced by ₹180 (300 × 0.6)</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger</span><span>credit entry of ₹180</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ STOCK SSOT ══════════════════════════ -->
+<div class="section" id="stock">
+  <div class="sh">
+    <div class="sicon" style="background:var(--red-bg)">📦</div>
+    <div><div class="stitle">Stock SSOT — The Ledger Pattern</div><div class="ssub">All stock changes go through stock_movements. v_inventory is always computed, never stored. Every operation must insert a movement row — never direct UPDATE.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-28</span><span class="ttitle">v_inventory always equals SUM(stock_movements) — across all operation types</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>For product P, record: bill (−3), cancel (+3), manual adjustment (−1), PO receive (+50).</li>
+        <li>At each step: <code>SELECT SUM(quantity_change) FROM stock_movements WHERE product_id=P</code>.</li>
+        <li>Cross-check: <code>SELECT quantity_on_hand FROM v_inventory WHERE product_id=P</code>.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected at every step</div>
+        <div class="eb-r"><span class="ic">✅</span><span class="fd">SUM = v_inventory</span><span>Always equal — no drift possible since inventory table was replaced by this view</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-29</span><span class="ttitle">adjust_stock allows negative stock for non-sale movements — intentional but verify</span>
+      <span class="badge b-warn">DESIGN CHECK</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Product has 2 units. Use manual "Remove" stock adjustment for 5 units.</li>
+        <li>Also test PO reversal (reverse_purchase_order) when stock is lower than PO qty.</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Current Behaviour</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">v_inventory.quantity</span><span>−3 (goes negative) — no error thrown for movement_type='adjustment'</span></div>
+        <div class="eb-r"><span class="ic">🔍</span><span class="fd">Only 'sale' type</span><span>Triggers the non-negative check in adjust_stock. All other types can go negative.</span></div>
+      </div>
+      <div class="note-box"><div class="bt">Decision Needed</div>
+        <p>Decide if negative stock should be allowed for adjustments/write-offs (useful for reporting shrinkage) or should be blocked. Currently it is a silent allow. At minimum, the stock status UI should highlight negative quantities distinctly from 'out of stock' (quantity = 0).</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-30</span><span class="ttitle">Insufficient stock at bill time — FULL rollback, no partial deduction across multi-product bill</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>P1=5 in stock, P2=0 in stock. Bill: 3 units P1 + 1 unit P2. Confirm.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>INSUFFICIENT_STOCK for P2 — stock check loop fails on P2</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">P1 stock</span><span>Unchanged at 5 — transaction rolled back before any movement inserted</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills table</span><span>No row created</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-31</span><span class="ttitle">Manual stock adjustment — goes through adjust_stock RPC, movement_type='adjustment', no bill affected</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock_movements row</span><span>movement_type='adjustment', notes='Manual add/remove: X'</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">bills / payments</span><span>Unchanged — manual adjustment has no billing effect</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ LOYALTY ══════════════════════════ -->
+<div class="section" id="loyalty">
+  <div class="sh">
+    <div class="sicon" style="background:var(--purple-bg)">🪙</div>
+    <div><div class="stitle">Loyalty Points — Earn, Redeem, Cancel, Return</div><div class="ssub">Earn only on cash/non-credit bills above threshold. Ledger must stay in sync with customers.loyalty_points at all times.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-32</span><span class="ttitle">Earn points on cash bill — amount, ledger, and expiry set correctly</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Promo: active=true, threshold=₹100, earn_rate=2%. Customer F: loyalty_points=0.</li>
+        <li>Cash bill ₹500, loyaltyMode='earn'.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">customers.loyalty_points</span><span>ROUND(500 × 0.02, 2) = 10.00</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">loyalty_ledger row</span><span>entry_type='earn', points_change=+10, balance_after=10</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills.points_added</span><span>10</span></div>
+        <div class="eb-r"><span class="ic">⏰</span><span class="fd">loyalty_points_expiry</span><span>NOW() + promo_settings.points_expiry_days</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-33</span><span class="ttitle">Redeem points — deducted first, then new points earned on reduced total</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer F: loyalty_points=50. Bill ₹500. Redeem 20 points. Total = ₹480. loyaltyMode='earn'.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">loyalty_ledger row 1</span><span>entry_type='redeem', points_change=−20, balance_after=30</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">loyalty_ledger row 2</span><span>entry_type='earn', points_change=+ROUND(480×0.02,2)=9.6, balance_after=39.6</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills.points_used / points_added</span><span>20 / 9.6</span></div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">customers.loyalty_points</span><span>39.6</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-34</span><span class="ttitle">Cancel bill with earned points — balance rolled back but NO loyalty_ledger entry written</span>
+      <span class="badge b-bug">BUG B-02</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer F earned 10 points on TC-32 bill (loyalty_points=10). Cancel that bill.</li>
+        <li>Check loyalty_ledger. Check customers.loyalty_points.</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Actual Behaviour</div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">customers.loyalty_points</span><span>0 — correctly rolled back by cancel_bill</span></div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">loyalty_ledger</span><span>No reversal row — ledger shows 'earn +10' with no matching cancel entry</span></div>
+      </div>
+      <div class="bug-box"><div class="bt">🐛 Bug B-02 — cancel_bill and restore_bill mutate loyalty balance with no ledger entry</div>
+        <p><code>cancel_bill</code> (PATCH_v3_3 lines 367–376) does <code>UPDATE customers SET loyalty_points = v_rolled_pts</code> but never inserts a <code>loyalty_ledger</code> row. Same problem in <code>restore_bill</code> (lines 494–503). The ledger is supposed to be append-only SSOT for point history — exactly like credit_ledger for credit and stock_movements for stock. Direct balance updates without ledger entries break this invariant.</p>
+        <p><strong>Fix:</strong> After each <code>UPDATE customers SET loyalty_points</code> in both RPCs, insert a loyalty_ledger row: entry_type='cancel' (or 'restore'), points_change = the delta, balance_after = v_rolled_pts / v_restored_pts, and the bill_id for traceability.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-35</span><span class="ttitle">Points cannot exceed bill total when redeeming — dual guard at UI and DB</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🔒</span><span class="fd">UI cap</span><span>pointsUsed = Math.min(input, customer.loyalty_points, remainingSubtotal) — Billing.jsx line 414</span></div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">DB guard</span><span>POINTS_EXCEED_BILL (P0008) if points_used > total_amount</span></div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">DB guard 2</span><span>INSUFFICIENT_LOYALTY_POINTS (P0007) if customer has fewer points than requested</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-36</span><span class="ttitle">Points below promo threshold — zero points earned even with loyaltyMode='earn'</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps"><li>Threshold=₹100. Create cash bill for ₹80, loyaltyMode='earn'.</li></ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">customers.loyalty_points</span><span>Unchanged — threshold not met, earn block skipped</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">bills.points_added</span><span>0</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-37</span><span class="ttitle">Expired points shown as 0 in UI — client-side zeroing vs DB cron</span>
+      <span class="badge b-warn">DESIGN CHECK</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">UI display</span><span>Points shown as 0 when loyalty_points_expiry &lt; now() — client-side map in Billing.jsx line 1228</span></div>
+      </div>
+      <div class="note-box"><div class="bt">Client vs DB Timing Gap</div>
+        <p>DB expiry runs via <code>expire_loyalty_points()</code> cron at 2am. Until cron fires, DB still holds the stale points value. Between session end (expiry time) and 2am, the UI correctly shows 0 but the DB shows the old value. If the DB is queried directly (or via Reports page), it will show non-zero expired points. Ensure Reports filtering accounts for expiry date.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-38</span><span class="ttitle">discount_ineligible items excluded from instant discount but included in points earn base — verify intended</span>
+      <span class="badge b-warn">VERIFY INTENT</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Cart: P1 eligible ₹400 + P2 discount_ineligible ₹200. Total ₹600.</li>
+        <li>loyaltyMode='instant': discount applied only to eligibleSubtotal = ₹400. Correct.</li>
+        <li>loyaltyMode='earn': points earned on v_total = ₹600 (full amount including ineligible).</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Asymmetry to Verify</div>
+        <div class="eb-r"><span class="ic">🏷</span><span class="fd">Instant discount</span><span>Applied to ₹400 only (correct — discount_ineligible excluded)</span></div>
+        <div class="eb-r"><span class="ic">🪙</span><span class="fd">Points earn</span><span>On ₹600 (full bill total in DB RPC) — includes ineligible items</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-39</span><span class="ttitle">Credit bill — UI blocks loyalty; verify credit-first then loyalty switch creates no accidental earn</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Select Credit payment. Then switch loyaltyMode to 'earn'. Observe Credit button state.</li>
+        <li>Submit and verify no points were earned.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🔒</span><span class="fd">Credit button</span><span>Goes disabled (opacity 0.4) when loyaltyMode changes to non-'none'</span></div>
+        <div class="eb-r"><span class="ic">🚫</span><span class="fd">On submit</span><span>Cannot submit credit + loyalty as single payment — bill will fail or switch to cash</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ PURCHASE ORDERS ══════════════════════════ -->
+<div class="section" id="po">
+  <div class="sh">
+    <div class="sicon" style="background:var(--blue-bg)">📦</div>
+    <div><div class="stitle">Purchase Orders — Receive & Reverse</div><div class="ssub">Receiving a PO adds stock and creates a supplier debit. Reversing removes stock and credits the supplier. cancelPO has a dangerous gap (Bug B-06).</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-40</span><span class="ttitle">Receive PO — stock increases, supplier balance increases for owed portion, cost price updated</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>PO: 50 units P1, supplier S1. Receive with pay_type='owed' (pay later).</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock_movements row</span><span>movement_type='purchase', quantity_change=+50, reference_type='purchase_order'</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">suppliers.balance</span><span>Increased by PO total (the owed amount)</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">supplier_ledger row</span><span>entry_type='debit', amount=total, notes='PO … — pay later'</span></div>
+        <div class="eb-r"><span class="ic">💹</span><span class="fd">products.cost_price</span><span>Updated to latest unit cost from this PO</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-41</span><span class="ttitle">Receive PO paid-now — stock up, supplier balance unchanged, cash counter debited</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Receive same PO with pay_type='paid', pay_method='cash'.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock</span><span>+50 units (same as owed)</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">suppliers.balance</span><span>Unchanged — v_owed=0 so no supplier_ledger debit, no balance update</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>−total direction='out', source_type='purchase_receive_payment'</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-42</span><span class="ttitle">Reverse received PO — stock removed, supplier debit reversed</span>
+      <span class="badge b-crit">CRITICAL</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">stock_movements row</span><span>movement_type='adjustment', quantity_change=−qty per item</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">supplier_ledger row</span><span>entry_type='credit', amount=total_owed_reversed</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">suppliers.balance</span><span>GREATEST(0, old_balance − owed) — reduced</span></div>
+        <div class="eb-r"><span class="ic">🧾</span><span class="fd">purchase_orders.status</span><span>'cancelled'</span></div>
+        <div class="eb-r"><span class="ic">⚠</span><span class="fd">products.cost_price</span><span>NOT reverted — intentionally left at PO cost value. Must be updated manually.</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-43</span><span class="ttitle">cancelPO on received PO — BUG: raw direct UPDATE with no status guard</span>
+      <span class="badge b-bug">BUG B-06</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Create and receive a PO (stock added, supplier balance increased).</li>
+        <li>Call <code>cancelPO(po)</code> (Other.jsx line 1281) on the received PO.</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Actual Behaviour</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">No status guard</span><span>cancelPO does a raw <code>supabase.from('purchase_orders').update({status:'cancelled'})</code> with no check for status='received'</span></div>
+        <div class="eb-r"><span class="ic">📦</span><span class="fd">Stock</span><span>NOT restored — stock added by receive stays in DB</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">Supplier balance</span><span>NOT reversed — supplier debit stays</span></div>
+      </div>
+      <div class="bug-box"><div class="bt">🐛 Bug B-06 — cancelPO bypasses RPC and can silently corrupt received POs</div>
+        <p><code>deletePO</code> correctly blocks received POs: <code>if (po.status === 'received') { toast.error(…); return }</code>. But <code>cancelPO</code> has no such check — it fires a direct table update regardless of status. A received PO can be "cancelled" without reversing stock or supplier balance.</p>
+        <p>The UI shows a "Cancel" button for 'ordered' POs and a "Reverse" button for 'received' POs, but the buttons are controlled only by UI logic — there's no DB-level guard. <strong>Fix:</strong> Add a guard to <code>cancelPO</code>: <code>if (po.status === 'received') { toast.error('Use Reverse for received POs'); return }</code>.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-44</span><span class="ttitle">Cannot receive an already-received PO — RPC guard fires</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>PO_ALREADY_RECEIVED (P0091) — UI also checks po.status !== 'ordered' before opening receive modal</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-45</span><span class="ttitle">saveEditProduct — non-atomic multi-step writes can orphan unit_conversions on network failure</span>
+      <span class="badge b-warn">DESIGN NOTE</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="note-box"><div class="bt">Non-Atomic Product Edit</div>
+        <p><code>saveEditProduct()</code> in Other.jsx performs: UPDATE products → DELETE unit_conversions → INSERT unit_conversions → DELETE product_price_tiers → INSERT product_price_tiers. If the connection drops between DELETE and INSERT, the product can be left with no conversions and no tiers. The core product record (name, price) is safe (first step), but pricing and unit data may be lost. This should be wrapped in a single RPC.</p>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ CREDIT MANAGEMENT ══════════════════════════ -->
+<div class="section" id="credit-mgmt">
+  <div class="sh">
+    <div class="sicon" style="background:var(--amber-bg)">💳</div>
+    <div><div class="stitle">Credit Management — Payments & Reversals</div><div class="ssub">record_credit_payment and reverse_credit_entry are atomic RPCs. Both use GREATEST(0,…) floors. Supplier ledger mirrors same pattern.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-46</span><span class="ttitle">Record credit payment — balance decreases, 'credit' ledger entry created</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Customer D: balance=₹650. Record cash payment of ₹400.</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>GREATEST(0, 650 − 400) = ₹250</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">credit_ledger row</span><span>entry_type='credit', amount=400, balance_after=250</span></div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">cash counter</span><span>+₹400 direction='in', source_type='credit_direct_payment'</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-47</span><span class="ttitle">Payment exceeding balance — blocked at DB with AMOUNT_EXCEEDS_BALANCE</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">UI check</span><span>"Amount exceeds outstanding balance" toast — Other.jsx line 2316</span></div>
+        <div class="eb-r"><span class="ic">🛡</span><span class="fd">DB check</span><span>AMOUNT_EXCEEDS_BALANCE (P0071) — both layers block overpayment</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-48</span><span class="ttitle">Reverse a debit credit entry — balance reduced, original entry marked [CANCELLED]</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">New ledger row</span><span>entry_type='credit' (opposite of original 'debit'), notes='[REVERSED] …'</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">Original row</span><span>notes updated to '[CANCELLED] …'</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">customers.balance</span><span>Reduced by original debit amount (GREATEST(0,…) floor applied)</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-49</span><span class="ttitle">Double-reverse guard — already-reversed entry throws ENTRY_ALREADY_REVERSED</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">RPC error</span><span>ENTRY_ALREADY_REVERSED (P0073) — notes LIKE '[REVERSED]%' OR '[CANCELLED]%' check</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">balance</span><span>Unchanged — no second reversal applied</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-50</span><span class="ttitle">Supplier payment — balance decreases, 'credit' supplier_ledger entry created</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">suppliers.balance</span><span>Reduced by payment amount</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">supplier_ledger row</span><span>entry_type='credit', balance_after matches suppliers.balance</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-51</span><span class="ttitle">Reverse supplier credit entry — balance restored, same [REVERSED]/[CANCELLED] pattern</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">New row</span><span>entry_type='debit' (opposite of 'credit'), notes='[REVERSED] …'</span></div>
+        <div class="eb-r"><span class="ic">📒</span><span class="fd">Original row</span><span>notes → '[CANCELLED] …'</span></div>
+        <div class="eb-r"><span class="ic">💰</span><span class="fd">suppliers.balance</span><span>Increased back by original credit amount</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ CASH COUNTER ══════════════════════════ -->
+<div class="section" id="cash-counter">
+  <div class="sh">
+    <div class="sicon" style="background:var(--green-bg)">🏧</div>
+    <div><div class="stitle">Cash Counter — Sessions & Reconciliation</div><div class="ssub">Each day gets one session. Closing inserts a closing_balance movement that distorts the display. Bug B-08.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-52</span><span class="ttitle">Open session — opening_balance movement written, subsequent sales accumulate correctly</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>Open session with opening cash ₹5,000.</li>
+        <li>Create 3 cash bills: ₹200, ₹400, ₹300. Cancel one (₹400 OUT). Process one return (₹100 OUT).</li>
+      </ol>
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected Display</div>
+        <div class="eb-r"><span class="ic">💵</span><span class="fd">Opening</span><span>₹5,000</span></div>
+        <div class="eb-r"><span class="ic">↑</span><span class="fd">Cash In</span><span>₹900 (200+400+300 — opening_balance excluded from inAmt per filter)</span></div>
+        <div class="eb-r"><span class="ic">↓</span><span class="fd">Cash Out</span><span>₹500 (cancel ₹400 + return ₹100)</span></div>
+        <div class="eb-r"><span class="ic">📊</span><span class="fd">Expected Close</span><span>5000 + 900 − 500 = ₹5,400</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-53</span><span class="ttitle">Close session — closing_balance movement inflates outAmt, distorting display of closed session</span>
+      <span class="badge b-bug">BUG B-08</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <ol class="steps">
+        <li>From TC-52 state. Close session, enter actual cash = ₹5,400. Observe displayed stats after close.</li>
+      </ol>
+      <div class="eb eb-warn"><div class="eb-h">⚠ Actual Behaviour After Close</div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">Cash Out</span><span>₹500 + ₹5,400 (closing_balance movement) = ₹5,900</span></div>
+        <div class="eb-r"><span class="ic">❌</span><span class="fd">Expected Close</span><span>5000 + 900 − 5900 = −₹4,000 (deeply negative)</span></div>
+      </div>
+      <div class="bug-box"><div class="bt">🐛 Bug B-08 — close_cash_session writes closing_balance as direction='out' which CashCounter.jsx includes in outAmt</div>
+        <p><code>close_cash_session</code> (PATCH_v3_1 P-08) inserts a movement with <code>direction='out', source_type='closing_balance', amount=actual_cash</code> for the audit trail. But <code>CashCounter.jsx</code>'s <code>outAmt</code> filter (<code>m.direction === 'out'</code>) does not exclude <code>closing_balance</code>. So after close, the "Expected Close" display goes wildly negative.</p>
+        <p><strong>Fix (option A):</strong> Exclude <code>source_type='closing_balance'</code> from outAmt: <code>m.direction === 'out' && m.source_type !== 'closing_balance'</code>.<br><strong>Fix (option B):</strong> Don't write a closing_balance movement at all — the session record already stores expected/actual/variance on the cash_sessions row.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-54</span><span class="ttitle">No open session — bill cash movements go to activity_log, not lost silently</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">📝</span><span class="fd">record_cash_movement RPC</span><span>Returns <code>{warning:'NO_OPEN_SESSION'}</code> and logs to activity_log instead of failing. Billing is unaffected.</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-55</span><span class="ttitle">UPI/credit/card bills do not appear in cash counter</span>
+      <span class="badge b-ok">VERIFY</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="eb eb-ok"><div class="eb-h">✓ Expected</div>
+        <div class="eb-r"><span class="ic">✅</span><span class="fd">Cash counter</span><span>Zero new movements from UPI, credit, or card bills — JS only calls record_cash_movement for p.method === 'cash'</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-56</span><span class="ttitle">v_daily_sales does not subtract returns — revenue overstated for days with returns</span>
+      <span class="badge b-warn">DESIGN NOTE</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="note-box"><div class="bt">Reports Revenue Gap</div>
+        <p>The <code>v_daily_sales</code> view (SETUP.sql line 665) sums <code>b.total_amount WHERE b.status != 'cancelled'</code>. It does not join <code>bill_returns</code> to subtract returned amounts. A day with ₹10,000 in sales and ₹3,000 in returns will report ₹10,000 revenue, not ₹7,000. Partial returns (most common case) are completely invisible to the daily sales dashboard and Reports page.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head" onclick="toggle(this)">
+      <span class="tid">TC-57</span><span class="ttitle">Missing migration — bills/payments/stock_movements still allow direct authenticated writes</span>
+      <span class="badge b-bug">BUG B-09</span><span class="chev">▶</span>
+    </div>
+    <div class="body"><div class="inner">
+      <div class="bug-box"><div class="bt">🐛 Bug B-09 — rls_tiered_policies_and_audit_hardening migration is missing from uploaded files</div>
+        <p>The <code>walkthrough.md</code> and <code>implementation_plan.md</code> both describe a third migration that makes <code>bills</code>, <code>bill_items</code>, <code>payments</code>, and <code>stock_movements</code> SELECT-only for authenticated users. This migration file is not in the uploaded source. Without it, authenticated users can INSERT directly into these tables, bypassing all RPC atomicity guarantees.</p>
+        <p>For example: inserting directly into <code>stock_movements</code> bypasses the <code>adjust_stock</code> product-row lock, creating a race condition. Inserting directly into <code>payments</code> creates a payment with no matching stock deduction or credit ledger update.</p>
+        <p><strong>Verify:</strong> Run <code>SELECT tablename, policyname, cmd FROM pg_policies WHERE tablename IN ('bills','payments','stock_movements','bill_items')</code>. If you see <code>FOR ALL</code> policies for authenticated, the migration was not applied. Apply the RLS migration from the implementation_plan before going to production.</p>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════ BUG REGISTRY ══════════════════════════ -->
+<div class="section" id="bugs">
+  <div class="sh">
+    <div class="sicon" style="background:var(--red-bg)">🐛</div>
+    <div><div class="stitle">Complete Bug Registry</div><div class="ssub">All 9 bugs found by static source reading — zero runtime execution. Ordered by severity.</div></div>
+  </div>
+
+  <table class="bug-table">
+    <thead>
+      <tr><th>ID</th><th>Sev</th><th>Location</th><th>Summary</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>B-05</td>
+        <td class="sev-crit">CRITICAL</td>
+        <td><code>Other.jsx:2270</code></td>
+        <td>Credit tab queries <code>status='unpaid'</code>; no bill ever has this status in current code. clear_credit_bill is completely unreachable from the UI — per-bill settlement is dead.</td>
+      </tr>
+      <tr>
+        <td>B-07</td>
+        <td class="sev-crit">CRITICAL</td>
+        <td><code>PATCH_v3_1.sql</code> update_complete_bill</td>
+        <td>Editing a credit bill does not update customers.balance or credit_ledger. Editing a bill with loyalty does not adjust loyalty_points. Silent financial drift on every bill edit.</td>
+      </tr>
+      <tr>
+        <td>B-09</td>
+        <td class="sev-crit">CRITICAL</td>
+        <td>Missing migration file</td>
+        <td>The rls_tiered_policies migration that blocks direct writes to bills, payments, and stock_movements is not in the uploaded source. All RPC atomicity guarantees can be bypassed.</td>
+      </tr>
+      <tr>
+        <td>B-01</td>
+        <td class="sev-high">HIGH</td>
+        <td><code>Billing.jsx:927</code></td>
+        <td>Loyalty points can be earned on split bills containing credit. UI guard only disables single-payment Credit button — split mode has no such protection. DB RPC also has no block.</td>
+      </tr>
+      <tr>
+        <td>B-02</td>
+        <td class="sev-high">HIGH</td>
+        <td><code>cancel_bill</code>, <code>restore_bill</code></td>
+        <td>Both RPCs mutate customers.loyalty_points with no loyalty_ledger INSERT. Ledger diverges from actual balance after every cancel/restore cycle. Audit trail broken.</td>
+      </tr>
+      <tr>
+        <td>B-03</td>
+        <td class="sev-high">HIGH</td>
+        <td><code>return_bill</code> RPC</td>
+        <td>return_bill has zero loyalty logic. Points earned on a sale are never reversed on return — loyalty points leak on every returned bill.</td>
+      </tr>
+      <tr>
+        <td>B-06</td>
+        <td class="sev-med">MEDIUM</td>
+        <td><code>Other.jsx:1281</code> cancelPO</td>
+        <td>cancelPO is a raw direct table UPDATE with no received-status guard. A received PO can be "cancelled" without reversing stock or supplier balance.</td>
+      </tr>
+      <tr>
+        <td>B-08</td>
+        <td class="sev-med">MEDIUM</td>
+        <td><code>CashCounter.jsx</code> + <code>close_cash_session</code></td>
+        <td>Closing the session writes a closing_balance direction='out' movement. CashCounter.jsx includes this in outAmt, making the Expected Close display go deeply negative after close.</td>
+      </tr>
+      <tr>
+        <td>B-04</td>
+        <td class="sev-low">LOW</td>
+        <td><code>SETUP.sql</code> base create_complete_bill</td>
+        <td>Double SELECT in credit block — first SELECT reads credit_limit into wrong variable type. Resolved by PATCH_v3_3 FIX-01 only if all patches are applied in order.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════ DESIGN NOTES ══════════════════════════ -->
+<div class="section" id="design">
+  <div class="sh">
+    <div class="sicon" style="background:var(--bg3)">🏗</div>
+    <div><div class="stitle">Design Notes — Intentional Behaviours</div><div class="ssub">Things that look like bugs but are deliberate architectural choices. Understanding the "why" prevents misdiagnosis.</div></div>
+  </div>
+
+  <div class="info-box"><div class="bt">Stock SSOT — The Ledger Pattern</div>
+    <p>The old schema had both an <code>inventory</code> table AND <code>stock_movements</code>. Different code paths updated only one, causing silent split-brain divergence. The fix: <code>inventory</code> is now a view (<code>v_inventory</code>) computed as <code>SUM(quantity_change)</code> from movements. All stock changes go through <code>adjust_stock()</code> which appends a movement row. This is the append-only ledger pattern — same reason you never UPDATE a bank ledger row.</p>
+  </div>
+
+  <div class="info-box" style="margin-top:12px"><div class="bt">Cash Counter Is Non-Blocking By Design</div>
+    <p>All cash counter logging after bill creation, cancellation, and return is wrapped in try/catch that swallows errors. If <code>record_cash_movement</code> fails (e.g. session missing, RPC timeout), the bill operation still succeeds. Cash counter is an operational audit tool, not a financial control. The business-critical path (stock, credit, bill status) is fully atomic inside the Postgres RPC. This is the right tradeoff for a POS that must never fail a sale due to a peripheral audit system.</p>
+  </div>
+
+  <div class="info-box" style="margin-top:12px"><div class="bt">GREATEST(0, balance − amount) Floor On Cancels And Returns</div>
+    <p>When cancelling a credit bill, the customer balance is reduced using GREATEST(0, current_balance − credit_amount). If the customer partially settled their debt between bill creation and cancellation, the balance might already be lower than the bill amount. The floor prevents balance from going negative (which would mean the shop owes the customer — not the right model here). A cancel after partial settlement will not restore the customer to their exact pre-bill state; it floors at zero.</p>
+  </div>
+
+  <div class="info-box" style="margin-top:12px"><div class="bt">cost_price Not Reverted On PO Reversal — By Choice</div>
+    <p><code>reverse_purchase_order</code> removes stock but leaves <code>products.cost_price</code> at the PO's unit cost. The UI comment: "cost price will not be auto-reverted — update it manually in Inventory if needed." This is intentional — the previous cost price is not stored, so automatic reversal would require either a cost_price history table or storing the old value in the PO. Until then, margin calculations stay at the reversed PO's cost until manually corrected.</p>
+  </div>
+
+  <div class="info-box" style="margin-top:12px"><div class="bt">Quotation Draft Uses localStorage — Intentional</div>
+    <p>Auth was switched from localStorage to sessionStorage (ends on tab close) in authStore.js. But the quotation draft (<code>shopos_draft_quote</code>) still uses localStorage. This is intentional — the draft must survive a page navigation (Quotations → Billing), which would end a sessionStorage value. Since the draft is removed immediately on Billing.jsx load (<code>localStorage.removeItem</code>), it does not persist across sessions.</p>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function toggle(h) {
+  const c = h.parentElement;
+  c.classList.toggle('open');
+}
+// Open first card per section
+document.querySelectorAll('.section .card:first-of-type').forEach(c => c.classList.add('open'));
+</script>
+</body>
+</html>

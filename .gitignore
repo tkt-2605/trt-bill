@@ -1,0 +1,26 @@
+# Node
+node_modules/
+dist/
+.env
+
+# Rust / Tauri
+target/
+src-tauri/target/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# SQL Backups (optional, but keep if you want them in git. User seemed to want "current changes")
+# I'll keep them for now since they are relatively small compared to build artifacts.
+# But I'll exclude large data dumps if any.
+# *.sql
+
+# IDEs
+.vscode/
+.idea/

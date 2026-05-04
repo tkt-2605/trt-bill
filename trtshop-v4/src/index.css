@@ -1,0 +1,75 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Flametrack Palette */
+  --bg:       #f5f4f0;
+  --bg2:      #ffffff;
+  --bg3:      #f7f6f3;
+  --bg4:      #eeece8;
+  --border:   #e4e2dc;
+  --border2:  #d6d3cb;
+  
+  --text:     #1c1b18;
+  --text2:    #706e67;
+  --text3:    #a09d95;
+  --ink:      #1c1b18;
+  
+  --accent:   #e8500a;
+  --accent-dim: rgba(232,80,10,0.07);
+  --accent-border: rgba(232,80,10,0.18);
+  --accent-hover: #d44509;
+  
+  --accent2:  #d44509;
+  
+  --green:    #16a34a;
+  --green-bg: rgba(22,163,74,0.07);
+  
+  --amber:    #b45309;
+  --amber-bg: rgba(180,83,9,0.08);
+  
+  --red:      #dc2626;
+  --red-bg:   rgba(220,38,38,0.07);
+  
+  --blue:     #1d4ed8;
+  --blue-bg:  rgba(29,78,216,0.07);
+  
+  --purple:   #6d28d9;
+
+  --font:     'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono:     'DM Mono', 'Fira Mono', monospace;
+  
+  /* Reduced border radii for Flametrack feel */
+  --r:        8px;
+  --r-lg:     10px;
+  --r-xl:     14px;
+  
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow:    0 2px 8px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.11);
+}
+
+html, body, #root { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 0.9375rem; }
+* { -webkit-font-smoothing: antialiased; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+input, select, textarea, button { font-family: var(--font); }
+a { color: inherit; text-decoration: none; }
+
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+@keyframes fadeUp   { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes pop      { 0%{transform:scale(0.97);opacity:0} 100%{transform:scale(1);opacity:1} }
+@keyframes spin     { to { transform:rotate(360deg); } }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:0.5} }
+@keyframes slideRight { from{transform:translateX(-8px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+.fade-up  { animation: fadeUp  0.2s ease both; }
+.fade-in  { animation: fadeIn  0.2s ease both; }
+.pop      { animation: pop     0.2s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+.mono { font-family: var(--mono); }
+.truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
